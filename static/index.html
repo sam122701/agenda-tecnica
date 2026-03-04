@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Agenda Técnica</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 40px;
+}
+
+input {
+    margin: 5px;
+    padding: 6px;
+    width: 350px;
+}
+
+button {
+    padding: 8px 14px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+ul {
+    margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>Agenda Inteligente del Técnico</h2>
+
+<h3>Dirección de Salida</h3>
+<input id="salida" placeholder="Ej: Santiago Centro, Calle X 123">
+
+<h3>Agregar Cliente</h3>
+
+<input id="nombre" placeholder="Nombre del cliente"><br>
+<input id="comuna" placeholder="Comuna"><br>
+<input id="direccion" placeholder="Dirección completa"><br>
+
+<button onclick="agregar()">Agregar Cliente</button>
+
+<h3>Lista de Clientes</h3>
+<ul id="lista"></ul>
+
+<button onclick="generarRuta()">Generar Ruta Óptima</button>
+
+<h3>Resultado</h3>
+<pre id="resultado"></pre>
+
+<script>
+
+let clientes = [];
+
+function agregar(){
+
+    const cliente = {
+        nombre: document.getElementById("nombre").value,
+        comuna: document.getElementById("comuna").value,
+        direccion: document.getElementById("direccion").value
+    };
+
+    clientes.push(cliente);
+
+    const li = document.createElement("li");
+    li.textContent = cliente.nombre + 
+        " - " + cliente.comuna + 
+        " - " + cliente.direccion;
+
+    document.getElementById("lista").appendChild(li);
+
+    document.getElementById("nombre").value="";
+    document.getElementById("comuna").value="";
+    document.getElementById("direccion").value="";
+}
+
+async function generarRuta(){
+
+    const datos = {
+        salida: document.getElementById("salida").value,
+        clientes: clientes
+    };
+
+    const res = await fetch("/generar_ruta",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(datos)
+    });
+
+    const data = await res.json();
+
+    let texto = "Dirección de salida: " + data.salida + "\n\nRuta Óptima:\n\n";
+
+    data.ruta_optima.forEach((c, index)=>{
+        texto += (index + 1) + ". " + 
+        c.nombre + " - " + 
+        c.comuna + " - " + 
+        c.direccion + "\n";
+    });
+
+    document.getElementById("resultado").textContent = texto;
+}
+
+</script>
+
+</body>
+</html>
